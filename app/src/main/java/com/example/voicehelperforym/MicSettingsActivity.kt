@@ -1,13 +1,13 @@
 package com.example.voicehelperforym
 
 import android.os.Bundle
-import android.widget.Button
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.SeekBar
-import android.widget.Switch
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.example.offlinespeech.VoiceSettings
 import com.example.offlinespeech.VoskRecognizer
 
@@ -15,17 +15,21 @@ class MicSettingsActivity : AppCompatActivity() {
 
     private lateinit var tvMicRangeValue: TextView
     private lateinit var seekMicRange: SeekBar
-    private lateinit var switchNoiseSuppression: Switch
+    private lateinit var switchNoiseSuppression: MaterialSwitch
     private lateinit var radioGroupAudioSource: RadioGroup
     private lateinit var radioVoiceRecognition: RadioButton
     private lateinit var radioVoiceCommunication: RadioButton
     private lateinit var tvMinPartialValue: TextView
     private lateinit var seekMinPartial: SeekBar
-    private lateinit var btnBackToMain: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_mic_settings)
+
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        toolbar.setNavigationOnClickListener { finish() }
 
         tvMicRangeValue = findViewById(R.id.tvMicRangeValue)
         seekMicRange = findViewById(R.id.seekMicRange)
@@ -35,18 +39,11 @@ class MicSettingsActivity : AppCompatActivity() {
         radioVoiceCommunication = findViewById(R.id.radioVoiceCommunication)
         tvMinPartialValue = findViewById(R.id.tvMinPartialValue)
         seekMinPartial = findViewById(R.id.seekMinPartial)
-        btnBackToMain = findViewById(R.id.btnBackToMain)
 
-        // Инициализируем контролы текущими настройками
         initMicRange()
         initNoiseSuppression()
         initAudioSourceMode()
         initMinPartialLength()
-
-        btnBackToMain.setOnClickListener {
-            // Просто закрываем активити и возвращаемся на главный экран
-            finish()
-        }
     }
 
     private fun initMicRange() {

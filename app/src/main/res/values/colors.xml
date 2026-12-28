@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
+    <color name="black">#FF121212</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="seed">#3E5C76</color>
+    <color name="md_primary">#3E5C76</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#CFE3F2</color>
+    <color name="md_on_primary_container">#1A2F42</color>
+    <color name="md_surface">#F7F9FC</color>
+    <color name="md_on_surface">#171C22</color>
+    <color name="md_surface_variant">#E1E6ED</color>
+    <color name="md_on_surface_variant">#59606B</color>
+    <color name="md_outline">#8E959F</color>
 </resources>

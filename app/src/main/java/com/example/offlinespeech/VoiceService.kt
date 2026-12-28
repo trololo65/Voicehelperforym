@@ -14,7 +14,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.voicehelperforym.MainActivity
-import com.example.offlinespeech.VoiceSettings
+import com.example.voicehelperforym.R
 
 class VoiceService : Service(), VoskRecognizer.RecognitionListener {
 
@@ -387,7 +387,7 @@ class VoiceService : Service(), VoskRecognizer.RecognitionListener {
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Голосовой помощник")
             .setContentText(contentText)
-            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setSmallIcon(R.drawable.ic_stat_voice)
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)

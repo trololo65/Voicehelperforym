@@ -1,3 +1,34 @@
 <resources>
     <string name="app_name">Voice helper for ym</string>
+    <string name="main_title">Голосовой помощник</string>
+    <string name="menu_help_accessibility">Открыть справку</string>
+    <string name="main_how_title">Как пользоваться</string>
+    <string name="main_how_body">Нажмите «Запустить сервис» и пользуйтесь телефоном как обычно: помощник слушает команды в фоне (смотрите уведомление). Настройте микрофон при необходимости. Список фраз — в справке (кнопка «?» вверху).</string>
+    <string name="trigger_switch_title">Триггерное слово</string>
+    <string name="trigger_switch_summary">Если включено, в фоне сначала нужно сказать слово-пароль (например «помощник»), затем команду. Если выключено, можно говорить команды без пароля.</string>
+    <string name="trigger_switch_control">Требовать триггер в фоновом режиме</string>
+    <string name="background_service_title">Фоновый сервис</string>
+    <string name="btn_start_service">Запустить сервис</string>
+    <string name="btn_stop_service">Остановить сервис</string>
+    <string name="btn_mic_settings">Настройки микрофона</string>
+    <string name="mic_settings_title">Микрофон</string>
+    <string name="mic_range_label">Дальность микрофона</string>
+    <string name="mic_range_hint">Меньше значение — для близкой речи, больше — для тихой или дальней.</string>
+    <string name="mic_noise_label">Шумоподавление</string>
+    <string name="mic_noise_switch">Системное шумоподавление (NS, AEC, AGC)</string>
+    <string name="mic_source_label">Источник микрофона</string>
+    <string name="mic_source_recognition">Режим распознавания речи (VOICE_RECOGNITION)</string>
+    <string name="mic_source_communication">Режим связи (VOICE_COMMUNICATION)</string>
+    <string name="mic_source_hint">На разных устройствах режимы звучат по-разному. Попробуйте оба.</string>
+    <string name="mic_partial_label">Минимальная длина partial</string>
+    <string name="mic_partial_hint">Меньше значение — выше чувствительность и больше шума. Больше — строже фильтрация.</string>
+    <string name="mic_applies_everywhere">Эти настройки применяются к фоновому распознаванию.</string>
+    <string name="permission_title">Нужны разрешения</string>
+    <string name="permission_message">Для работы распознавания и уведомления о фоновом сервисе выдайте запрошенные разрешения. Без них приложение недоступно.</string>
+    <string name="permission_message_mic">Требуется доступ к микрофону для распознавания речи.</string>
+    <string name="permission_message_notifications">Требуется разрешение на уведомления, чтобы показывать работу фонового сервиса (Android 13+).</string>
+    <string name="permission_grant">Разрешить</string>
+    <string name="permission_open_settings">Открыть настройки</string>
+    <string name="toast_service_started">Фоновый сервис запущен</string>
+    <string name="toast_service_stopped">Фоновый сервис остановлен</string>
 </resources>
