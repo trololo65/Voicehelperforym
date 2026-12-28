@@ -26,14 +26,13 @@ class VoiceService : Service(), VoicePipeline.Listener {
     private lateinit var matcher: CommandMatcher
 
     @Volatile
-    private var speechDetected = false
-
-    @Volatile
     private var triggerWordActivated = false
 
-    private val restoreVolumeHandler = Handler(Looper.getMainLooper())
-    private var restoreVolumeRunnable: Runnable? = null
+    private val commandHandler = Handler(Looper.getMainLooper())
+    private var pendingPartialRunnable: Runnable? = null
+    private var pendingPartialAction: CommandMatcher.Action? = null
     private var lastUtterance: String = ""
+    private var handledThisUtterance = false
     @Volatile
     private var appliedGeneration = -1
     private var controlThread: HandlerThread? = null
@@ -85,7 +84,7 @@ class VoiceService : Service(), VoicePipeline.Listener {
             pipeline?.stop()
             pipeline = VoicePipeline(this, this).also { it.start() }
             appliedGeneration = VoiceSettings.pipelineGeneration(this)
-            restoreVolumeHandler.post {
+            commandHandler.post {
                 updateNotification(getString(R.string.status_loading))
             }
         }
@@ -100,14 +99,28 @@ class VoiceService : Service(), VoicePipeline.Listener {
     }
 
     override fun onPartial(text: String) {
-        if (!VoiceSettings.isTriggerWordRequired(this)) return
+        if (handledThisUtterance) return
         if (text.length < VoiceSettings.getMinPartialLength(this)) return
-        if (matcher.containsTrigger(text) && !speechDetected) {
-            speechDetected = true
+        val requireTrigger = VoiceSettings.isTriggerWordRequired(this)
+        if (requireTrigger && matcher.containsTrigger(text)) {
             triggerWordActivated = true
-            mediaController.temporarilyLowerVolume()
-            restoreVolumeRunnable?.let { restoreVolumeHandler.removeCallbacks(it) }
         }
+        val action = matcher.match(text, requireTrigger, triggerWordActivated)
+        if (action == null) {
+            cancelPendingPartial()
+            return
+        }
+        if (pendingPartialAction == action && pendingPartialRunnable != null) return
+        cancelPendingPartial()
+        pendingPartialAction = action
+        val runnable = Runnable {
+            if (handledThisUtterance || pendingPartialAction != action) return@Runnable
+            pendingPartialRunnable = null
+            handledThisUtterance = true
+            execute(action)
+        }
+        pendingPartialRunnable = runnable
+        commandHandler.postDelayed(runnable, PARTIAL_STABLE_MS)
     }
 
     override fun onCommitted(text: String) {
@@ -116,12 +129,19 @@ class VoiceService : Service(), VoicePipeline.Listener {
     }
 
     override fun onEndOfUtterance() {
-        restoreVolumeAfterSpeech()
-        if (lastUtterance.isNotBlank()) {
-            maybeHandle(lastUtterance)
+        val pending = pendingPartialAction
+        cancelPendingPartial()
+        if (!handledThisUtterance) {
+            if (lastUtterance.isNotBlank()) {
+                maybeHandle(lastUtterance)
+            } else if (pending != null) {
+                handledThisUtterance = true
+                execute(pending)
+            }
         }
         lastUtterance = ""
         triggerWordActivated = false
+        handledThisUtterance = false
     }
 
     override fun onError(error: String) {
@@ -131,11 +151,18 @@ class VoiceService : Service(), VoicePipeline.Listener {
     }
 
     private fun maybeHandle(text: String) {
+        if (handledThisUtterance) return
         val action = matcher.match(
             text,
             VoiceSettings.isTriggerWordRequired(this),
             triggerWordActivated,
         ) ?: return
+        handledThisUtterance = true
+        cancelPendingPartial()
+        execute(action)
+    }
+
+    private fun execute(action: CommandMatcher.Action) {
         when (action) {
             CommandMatcher.Action.STOP_SERVICE -> {
                 updateNotification(getString(R.string.status_stopping))
@@ -177,15 +204,10 @@ class VoiceService : Service(), VoicePipeline.Listener {
         lastUtterance = ""
     }
 
-    private fun restoreVolumeAfterSpeech() {
-        if (!speechDetected) return
-        restoreVolumeRunnable?.let { restoreVolumeHandler.removeCallbacks(it) }
-        restoreVolumeRunnable = Runnable {
-            mediaController.restoreVolume()
-            speechDetected = false
-            triggerWordActivated = false
-        }
-        restoreVolumeHandler.postDelayed(restoreVolumeRunnable!!, 1000)
+    private fun cancelPendingPartial() {
+        pendingPartialRunnable?.let { commandHandler.removeCallbacks(it) }
+        pendingPartialRunnable = null
+        pendingPartialAction = null
     }
 
     private fun updateNotification(contentText: String) {
@@ -235,10 +257,7 @@ class VoiceService : Service(), VoicePipeline.Listener {
     }
 
     override fun onDestroy() {
-        restoreVolumeRunnable?.let { restoreVolumeHandler.removeCallbacks(it) }
-        if (::mediaController.isInitialized) {
-            mediaController.restoreVolume()
-        }
+        cancelPendingPartial()
         val handler = controlHandler
         val thread = controlThread
         if (handler != null && thread != null) {
@@ -267,6 +286,7 @@ class VoiceService : Service(), VoicePipeline.Listener {
     companion object {
         const val ACTION_STOP = "com.example.offlinespeech.STOP"
         const val ACTION_RELOAD = "com.example.offlinespeech.RELOAD"
+        private const val PARTIAL_STABLE_MS = 180L
         private const val TAG = "VoiceService"
         private const val CHANNEL_ID = "voice_recognition_channel"
         private const val NOTIFICATION_ID = 1

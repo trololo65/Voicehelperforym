@@ -10,7 +10,7 @@
     <string name="help_section_music">Music</string>
     <string name="help_body_music">Examples: play, resume, pause, next, previous. Play and pause use separate media keys.</string>
     <string name="help_section_mic">Microphone settings</string>
-    <string name="help_body_mic">Microphone settings adjust range, DPDFNet neural suppression, system effects, source mode and partial length. Changing them restarts recognition if the service is running.</string>
+    <string name="help_body_mic">Microphone settings adjust range, DPDFNet neural suppression, system effects, source mode and partial length. DPDFNet cleans the whole microphone stream before recognition. Music volume is not lowered automatically. Changing settings restarts recognition if the service is running.</string>
     <string name="help_section_privacy">Privacy</string>
     <string name="help_body_privacy">Recognition stays on the device. Models are downloaded once after language selection. The banner ad may use the network according to the ad SDK rules.</string>
     <string name="help_section_licenses">Licenses</string>

@@ -33,7 +33,7 @@ class VoicePipeline(
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val running = AtomicBoolean(false)
-    private val queue = ArrayBlockingQueue<FloatArray>(8)
+    private val queue = ArrayBlockingQueue<FloatArray>(QUEUE_FRAMES)
 
     private var engineThread: HandlerThread? = null
     private var captureThread: Thread? = null
@@ -44,8 +44,8 @@ class VoicePipeline(
 
     private val asr = TinyAsrEngine()
     private var denoiser: DpdfNetDenoiser? = null
-    private var silenceGate: SilenceGate? = null
-    private var micRangeLevel = 5
+    private var adaptiveGain: AdaptiveGain? = null
+    private var micRangeLevel = 7
     private var minPartialLength = 3
 
     fun start() {
@@ -120,24 +120,21 @@ class VoicePipeline(
     private fun setupDenoiser() {
         denoiser?.close()
         denoiser = null
-        silenceGate = null
         if (!VoiceSettings.isDpdfNetEnabled(context) || !ModelStore.dpdfNetReady(context)) {
             return
         }
         try {
-            val created = DpdfNetDenoiser.create(ModelStore.dpdfNetFile(context))
-            denoiser = created
-            silenceGate = SilenceGate(created)
+            denoiser = DpdfNetDenoiser.create(ModelStore.dpdfNetFile(context))
         } catch (e: Exception) {
             Log.w(TAG, "DPDFNet unavailable, continuing without neural denoiser", e)
             denoiser = null
-            silenceGate = null
         }
     }
 
     private fun startCapture() {
         micRangeLevel = VoiceSettings.getMicRangeLevel(context)
         minPartialLength = VoiceSettings.getMinPartialLength(context)
+        adaptiveGain = AdaptiveGain(maxGain = adaptiveMaxGain(micRangeLevel)).also { it.reset() }
         val dpdfActive = denoiser != null
         val systemNs = VoiceSettings.isNoiseSuppressionEnabled(context)
 
@@ -146,12 +143,14 @@ class VoicePipeline(
             AudioFormat.CHANNEL_IN_MONO,
             AudioFormat.ENCODING_PCM_16BIT,
         )
-        val bufferBytes = maxOf(minBuffer, FRAME_SAMPLES * 2 * 4)
+        val bufferBytes = maxOf(minBuffer, FRAME_SAMPLES * 2 * 16)
+        // VOICE_COMMUNICATION asks the HAL for AEC/AGC. Full MODE_IN_COMMUNICATION +
+        // speakerphone is not enabled: that call route often ducks STREAM_MUSIC.
         val audioSource = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
             when (VoiceSettings.getAudioSourceMode(context)) {
-                VoiceSettings.AUDIO_SOURCE_MODE_VOICE_COMMUNICATION ->
-                    MediaRecorder.AudioSource.VOICE_COMMUNICATION
-                else -> MediaRecorder.AudioSource.VOICE_RECOGNITION
+                VoiceSettings.AUDIO_SOURCE_MODE_VOICE_RECOGNITION ->
+                    MediaRecorder.AudioSource.VOICE_RECOGNITION
+                else -> MediaRecorder.AudioSource.VOICE_COMMUNICATION
             }
         } else {
             MediaRecorder.AudioSource.MIC
@@ -189,9 +188,10 @@ class VoicePipeline(
                     for (i in 0 until read) {
                         pcm[i] = ((buffer[i] / 32768.0f) * gain).coerceIn(-1f, 1f)
                     }
-                    if (!queue.offer(pcm)) {
-                        queue.poll()
-                        queue.offer(pcm)
+                    try {
+                        queue.put(pcm)
+                    } catch (_: InterruptedException) {
+                        break
                     }
                 } else if (read < 0) {
                     errorCount++
@@ -220,9 +220,8 @@ class VoicePipeline(
                 break
             } ?: continue
             try {
-                val processed = silenceGate?.process(pcm) ?: pcm
-                if (processed.isEmpty()) continue
-                val events = asr.push(processed)
+                val cleaned = cleanForAsr(pcm) ?: continue
+                val events = asr.push(cleaned)
                 for (event in events) {
                     when (event) {
                         is TinyAsrEngine.Event.Partial -> {
@@ -253,25 +252,33 @@ class VoicePipeline(
         }
     }
 
+    private fun cleanForAsr(pcm: FloatArray): FloatArray? {
+        // Denoise every frame, including silence and music-only audio, before VAD/tinyasr.
+        val denoised = denoiser?.process(pcm) ?: pcm
+        if (denoised.isEmpty()) return null
+        return adaptiveGain?.process(denoised) ?: denoised
+    }
+
     private fun attachEffects(record: AudioRecord, dpdfActive: Boolean, systemNs: Boolean) {
         val sessionId = record.audioSessionId
         if (systemNs && !dpdfActive && NoiseSuppressor.isAvailable()) {
             try {
-                noiseSuppressor = NoiseSuppressor.create(sessionId)
+                noiseSuppressor = NoiseSuppressor.create(sessionId)?.also { it.enabled = true }
             } catch (e: Exception) {
                 Log.w(TAG, "NoiseSuppressor failed", e)
             }
         }
-        if (systemNs && AcousticEchoCanceler.isAvailable()) {
+        if (AcousticEchoCanceler.isAvailable()) {
             try {
-                echoCanceler = AcousticEchoCanceler.create(sessionId)
+                echoCanceler = AcousticEchoCanceler.create(sessionId)?.also { it.enabled = true }
+                Log.i(TAG, "AEC attached, enabled=${echoCanceler?.enabled}")
             } catch (e: Exception) {
                 Log.w(TAG, "AEC failed", e)
             }
         }
-        if (systemNs && micRangeLevel > 0 && AutomaticGainControl.isAvailable()) {
+        if (micRangeLevel > 0 && AutomaticGainControl.isAvailable()) {
             try {
-                automaticGainControl = AutomaticGainControl.create(sessionId)
+                automaticGainControl = AutomaticGainControl.create(sessionId)?.also { it.enabled = true }
             } catch (e: Exception) {
                 Log.w(TAG, "AGC failed", e)
             }
@@ -295,12 +302,12 @@ class VoicePipeline(
         } catch (_: Exception) {
         }
         asr.close()
-        silenceGate = null
         try {
             denoiser?.close()
         } catch (_: Exception) {
         }
         denoiser = null
+        adaptiveGain = null
         queue.clear()
     }
 
@@ -325,7 +332,11 @@ class VoicePipeline(
     private fun micGain(level: Int): Float {
         val normalized = level.coerceIn(0, 10) - 5
         if (normalized <= 0) return 1f
-        return 1.0f + normalized * 0.15f
+        return 1.0f + normalized * 0.18f
+    }
+
+    private fun adaptiveMaxGain(level: Int): Float {
+        return 1.4f + level.coerceIn(0, 10) * 0.16f
     }
 
     private fun postError(message: String) {
@@ -337,5 +348,6 @@ class VoicePipeline(
         private const val TAG = "VoicePipeline"
         const val SAMPLE_RATE = 16_000
         const val FRAME_SAMPLES = 640 // 40 ms
+        private const val QUEUE_FRAMES = 32
     }
 }

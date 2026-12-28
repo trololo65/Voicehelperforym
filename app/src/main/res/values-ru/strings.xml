@@ -35,14 +35,14 @@
     <string name="mic_range_mid">средне</string>
     <string name="mic_range_far">далеко</string>
     <string name="mic_noise_label">Шумоподавление</string>
-    <string name="mic_noise_switch">Системное шумоподавление (NS, AEC, AGC)</string>
+    <string name="mic_noise_switch">Системное шумоподавление</string>
     <string name="mic_dpdfnet_label">Нейросетевое шумоподавление</string>
     <string name="mic_dpdfnet_switch">Нейросетевое шумоподавление (DPDFNet)</string>
     <string name="mic_dpdfnet_hint">Если DPDFNet включён, системный NoiseSuppressor не дублируется. Эхоподавление можно оставить.</string>
     <string name="mic_source_label">Источник микрофона</string>
     <string name="mic_source_recognition">Режим распознавания речи (VOICE_RECOGNITION)</string>
     <string name="mic_source_communication">Режим связи (VOICE_COMMUNICATION)</string>
-    <string name="mic_source_hint">На разных устройствах режимы звучат по-разному. Попробуйте оба.</string>
+    <string name="mic_source_hint">По умолчанию режим связи с эхоподавлением. Приложение не переводит телефон в звонок и speakerphone: этот маршрут часто приглушает музыку.</string>
     <string name="mic_partial_label">Минимальная длина partial</string>
     <string name="mic_partial_value">Минимальная длина partial: %1$d символов</string>
     <string name="mic_partial_hint">Меньше значение — выше чувствительность и больше шума. Больше — строже фильтрация.</string>

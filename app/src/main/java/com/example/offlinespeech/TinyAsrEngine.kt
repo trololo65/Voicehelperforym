@@ -41,7 +41,7 @@ class TinyAsrEngine {
             modelsHandle,
             lang,
             BEAM,
-            true,
+            false,
             error,
         )
         if (sessionHandle == 0L) {

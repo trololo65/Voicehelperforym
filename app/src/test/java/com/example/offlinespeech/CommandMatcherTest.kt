@@ -53,4 +53,30 @@ class CommandMatcherTest {
     fun punctuationIsNormalized() {
         assertEquals("пауза", ru.normalize("Пауза."))
     }
+
+    @Test
+    fun directCommandsMatchWithoutTrigger() {
+        assertEquals(
+            CommandMatcher.Action.PAUSE,
+            ru.match("пауза", requireTrigger = false, triggerActivated = false),
+        )
+        assertEquals(
+            CommandMatcher.Action.VOLUME_UP,
+            ru.match("громче", requireTrigger = false, triggerActivated = false),
+        )
+        assertEquals(
+            CommandMatcher.Action.PLAY,
+            en.match("play", requireTrigger = false, triggerActivated = false),
+        )
+    }
+
+    @Test
+    fun partialStyleCompletePhraseMatches() {
+        assertEquals(
+            CommandMatcher.Action.PAUSE,
+            ru.match("помощник пауза", requireTrigger = true, triggerActivated = false),
+        )
+        assertNull(ru.match("пауз", requireTrigger = false, triggerActivated = false))
+        assertNull(en.match("assistan", requireTrigger = true, triggerActivated = false))
+    }
 }

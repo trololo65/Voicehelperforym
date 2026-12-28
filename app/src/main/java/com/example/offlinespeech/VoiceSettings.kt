@@ -34,7 +34,7 @@ object VoiceSettings {
     }
 
     fun getMicRangeLevel(context: Context): Int {
-        return getPrefs(context).getInt(KEY_MIC_RANGE_LEVEL, 5).coerceIn(0, 10)
+        return getPrefs(context).getInt(KEY_MIC_RANGE_LEVEL, 7).coerceIn(0, 10)
     }
 
     fun setMicRangeLevel(context: Context, level: Int) {
@@ -67,7 +67,7 @@ object VoiceSettings {
     }
 
     fun getAudioSourceMode(context: Context): Int {
-        return getPrefs(context).getInt(KEY_AUDIO_SOURCE_MODE, AUDIO_SOURCE_MODE_VOICE_RECOGNITION)
+        return getPrefs(context).getInt(KEY_AUDIO_SOURCE_MODE, AUDIO_SOURCE_MODE_VOICE_COMMUNICATION)
     }
 
     fun setAudioSourceMode(context: Context, mode: Int) {

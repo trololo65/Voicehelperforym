@@ -35,14 +35,14 @@
     <string name="mic_range_mid">medium</string>
     <string name="mic_range_far">far</string>
     <string name="mic_noise_label">Noise suppression</string>
-    <string name="mic_noise_switch">System noise suppression (NS, AEC, AGC)</string>
+    <string name="mic_noise_switch">System noise suppression</string>
     <string name="mic_dpdfnet_label">Neural noise suppression</string>
     <string name="mic_dpdfnet_switch">DPDFNet noise suppression</string>
     <string name="mic_dpdfnet_hint">When DPDFNet is on, the system noise suppressor is not stacked on top of it. Echo cancellation can stay enabled.</string>
     <string name="mic_source_label">Microphone source</string>
     <string name="mic_source_recognition">Speech recognition mode (VOICE_RECOGNITION)</string>
     <string name="mic_source_communication">Communication mode (VOICE_COMMUNICATION)</string>
-    <string name="mic_source_hint">Modes can sound different across devices. Try both if recognition is weak.</string>
+    <string name="mic_source_hint">Default is communication mode with echo cancellation. The app does not switch the phone into a call or speakerphone route, because that often ducks music.</string>
     <string name="mic_partial_label">Minimum partial length</string>
     <string name="mic_partial_value">Minimum partial length: %1$d characters</string>
     <string name="mic_partial_hint">Lower values react faster and may catch more noise. Higher values are stricter.</string>

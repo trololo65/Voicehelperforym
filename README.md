@@ -43,9 +43,11 @@ Gradle сам вызывает `scripts/build-tinyasr.sh` и собирает `l
 
 ## Батарея
 
-- tinyasr session: `beam=1`, `low_cpu=1`, 1 поток инференса.
+- tinyasr session: `beam=1`, `low_cpu=0`, 2 потока инференса.
 - Внутри tinyasr уже есть Silero VAD.
-- DPDFNet не запускается на тишине (RMS-гейт + короткий preroll).
+- DPDFNet обрабатывает весь вход непрерывно до VAD/tinyasr, без RMS-гейта.
+- AEC включается отдельно от системного NS. Громкость музыки по голосу не снижается.
+- Источник по умолчанию `VOICE_COMMUNICATION`. Полный режим звонка и speakerphone не включаются: они часто приглушают музыку.
 - Буфер записи кратен 40 ms.
 - Wake lock не используется.
 

@@ -52,7 +52,7 @@ Java_com_example_offlinespeech_TinyAsrNative_nativeLoad(
         }
         return 0;
     }
-    tinyasr_set_threads(models, 1);
+    tinyasr_set_threads(models, 2);
     return reinterpret_cast<jlong>(models);
 }
 

@@ -103,8 +103,8 @@ class MicSettingsActivity : AppCompatActivity() {
 
     private fun initAudioSourceMode() {
         when (VoiceSettings.getAudioSourceMode(this)) {
-            VoiceSettings.AUDIO_SOURCE_MODE_VOICE_COMMUNICATION -> radioVoiceCommunication.isChecked = true
-            else -> radioVoiceRecognition.isChecked = true
+            VoiceSettings.AUDIO_SOURCE_MODE_VOICE_RECOGNITION -> radioVoiceRecognition.isChecked = true
+            else -> radioVoiceCommunication.isChecked = true
         }
 
         radioGroupAudioSource.setOnCheckedChangeListener { _, checkedId ->
