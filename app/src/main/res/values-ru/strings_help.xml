@@ -1,0 +1,18 @@
+<resources>
+    <string name="help_title">Справка</string>
+    <string name="help_intro">Распознавание выполняется на телефоне. После выбора языка приложение скачивает модели tinyasr и при необходимости DPDFNet. Запустите сервис на главном экране — после этого можно говорить команды в фоне. В шторке уведомлений видно, что помощник активен.</string>
+    <string name="help_section_triggers">Слово-пароль в фоне</string>
+    <string name="help_body_triggers">Если включено «Требовать триггер», сначала скажите помощник, ассистент, ассист, хелпер, вокс, бокс, help или алиса, затем команду. Если триггер выключен, можно сразу говорить команду.</string>
+    <string name="help_section_stop">Как выключить</string>
+    <string name="help_body_stop">Чтобы остановить сервис, скажите «останови сервис», «выключи помощник» или «заверши работу». Обычные «стоп» и «пауза» ставят музыку на паузу. Также можно нажать «Стоп» в уведомлении или «Остановить сервис» в приложении.</string>
+    <string name="help_section_volume">Громкость</string>
+    <string name="help_body_volume">Например: громче, прибавь громкость, тише, убавь громкость, максимальная или минимальная громкость.</string>
+    <string name="help_section_music">Музыка</string>
+    <string name="help_body_music">Например: включи музыку, плей, пауза, следующий, предыдущий. Для play и pause используются отдельные медиа-кнопки.</string>
+    <string name="help_section_mic">Настройки микрофона</string>
+    <string name="help_body_mic">В настройках микрофона можно изменить дальность, нейросетевое шумоподавление DPDFNet, системные эффекты, источник записи и длину partial. Если сервис запущен, изменения применяются сразу.</string>
+    <string name="help_section_privacy">Конфиденциальность</string>
+    <string name="help_body_privacy">Распознавание выполняется на устройстве. Модели скачиваются один раз после выбора языка. Реклама внизу экрана может использовать интернет по правилам рекламной сети.</string>
+    <string name="help_section_licenses">Лицензии</string>
+    <string name="help_body_licenses">tinyasr распространяется по GPL-3.0-or-later. DPDFNet и fast-dpdfnet — Apache-2.0. ONNX Runtime — MIT. См. NOTICE в исходниках проекта.</string>
+</resources>

@@ -19,6 +19,8 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.example.offlinespeech.ModelStore
+import com.example.offlinespeech.VoiceRuntime
 import com.example.offlinespeech.VoiceService
 import com.example.offlinespeech.VoiceSettings
 import com.google.android.gms.ads.AdListener
@@ -45,6 +47,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnStopService: MaterialButton
     private lateinit var switchRequireTrigger: MaterialSwitch
     private lateinit var btnOpenMicSettings: MaterialButton
+    private lateinit var btnChangeLanguage: MaterialButton
+    private lateinit var tvServiceStatus: TextView
     private lateinit var permissionOverlay: View
     private lateinit var tvPermissionMessage: TextView
     private lateinit var btnPermissionGrant: MaterialButton
@@ -53,6 +57,15 @@ class MainActivity : AppCompatActivity() {
     private var adView: AdView? = null
     private var adsFlowStarted = false
     private var permissionRequestAttempted = false
+    private val statusListener = VoiceRuntime.Listener { status, detail ->
+        tvServiceStatus.text = when (status) {
+            VoiceRuntime.Status.IDLE -> getString(R.string.status_idle)
+            VoiceRuntime.Status.MODEL_MISSING -> getString(R.string.status_model_missing)
+            VoiceRuntime.Status.LOADING -> getString(R.string.status_loading)
+            VoiceRuntime.Status.LISTENING -> detail ?: getString(R.string.status_listening)
+            VoiceRuntime.Status.ERROR -> getString(R.string.status_error, detail ?: "")
+        }
+    }
 
     private val requestPermissions = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -63,6 +76,11 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!ModelStore.recognitionReady(this)) {
+            startActivity(Intent(this, LanguageSetupActivity::class.java))
+            finish()
+            return
+        }
         setContentView(R.layout.activity_main)
 
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
@@ -72,6 +90,8 @@ class MainActivity : AppCompatActivity() {
         btnStopService = findViewById(R.id.btnStopService)
         switchRequireTrigger = findViewById(R.id.switchRequireTrigger)
         btnOpenMicSettings = findViewById(R.id.btnOpenMicSettings)
+        btnChangeLanguage = findViewById(R.id.btnChangeLanguage)
+        tvServiceStatus = findViewById(R.id.tvServiceStatus)
         permissionOverlay = findViewById(R.id.permissionOverlay)
         tvPermissionMessage = findViewById(R.id.tvPermissionMessage)
         btnPermissionGrant = findViewById(R.id.btnPermissionGrant)
@@ -80,6 +100,7 @@ class MainActivity : AppCompatActivity() {
         switchRequireTrigger.isChecked = VoiceSettings.isTriggerWordRequired(this)
         switchRequireTrigger.setOnCheckedChangeListener { _, isChecked ->
             VoiceSettings.setTriggerWordRequired(this, isChecked)
+            VoiceService.reloadIfRunning(this)
         }
 
         btnStartService.setOnClickListener {
@@ -91,6 +112,15 @@ class MainActivity : AppCompatActivity() {
         btnOpenMicSettings.setOnClickListener {
             openMicSettings()
         }
+        btnChangeLanguage.setOnClickListener {
+            startActivity(
+                Intent(this, LanguageSetupActivity::class.java)
+                    .putExtra(LanguageSetupActivity.EXTRA_ALLOW_BACK, true)
+                    .putExtra(LanguageSetupActivity.EXTRA_FORCE_LANGUAGE, true),
+            )
+        }
+        VoiceRuntime.addListener(statusListener)
+        refreshModelStatus()
 
         btnPermissionGrant.setOnClickListener {
             requestNeededPermissions()
@@ -103,6 +133,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         refreshPermissionGate()
+    }
+
+    private fun refreshModelStatus() {
+        if (!::tvServiceStatus.isInitialized) return
+        if (!ModelStore.recognitionReady(this)) {
+            tvServiceStatus.text = getString(R.string.status_model_missing)
+        } else if (!VoiceRuntime.running) {
+            tvServiceStatus.text = getString(R.string.status_idle)
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -181,7 +220,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!::permissionOverlay.isInitialized) return
         refreshPermissionGate()
+        refreshModelStatus()
+        if (!ModelStore.recognitionReady(this)) {
+            startActivity(Intent(this, LanguageSetupActivity::class.java))
+        }
     }
 
     private fun initMobileAdsThenLoadBanner() {
@@ -337,6 +381,11 @@ class MainActivity : AppCompatActivity() {
             refreshPermissionGate()
             return
         }
+        if (!ModelStore.recognitionReady(this)) {
+            Toast.makeText(this, R.string.toast_need_model, Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, LanguageSetupActivity::class.java))
+            return
+        }
         val intent = Intent(this, VoiceService::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             startForegroundService(intent)
@@ -353,6 +402,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        VoiceRuntime.removeListener(statusListener)
         adsHandler.removeCallbacksAndMessages(null)
         adView?.let { banner ->
             val parent = banner.parent

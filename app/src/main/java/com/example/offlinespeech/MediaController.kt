@@ -19,6 +19,24 @@ class MediaController(private val context: Context) {
     private var savedVolume: Int? = null
     private var isVolumeTemporarilyLowered = false
 
+    fun play() {
+        try {
+            Log.d("MediaController", "Play")
+            sendMediaKeyEvent(KeyEvent.KEYCODE_MEDIA_PLAY)
+        } catch (e: Exception) {
+            Log.e("MediaController", "Ошибка play", e)
+        }
+    }
+
+    fun pause() {
+        try {
+            Log.d("MediaController", "Pause")
+            sendMediaKeyEvent(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        } catch (e: Exception) {
+            Log.e("MediaController", "Ошибка pause", e)
+        }
+    }
+
     /**
      * Воспроизвести/пауза музыки (эмуляция нажатия кнопки play/pause на наушниках)
      */

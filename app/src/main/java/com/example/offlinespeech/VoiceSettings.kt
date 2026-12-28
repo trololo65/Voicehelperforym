@@ -3,41 +3,36 @@ package com.example.offlinespeech
 import android.content.Context
 import android.content.SharedPreferences
 
-/**
- * Класс для управления настройками голосового помощника
- */
 object VoiceSettings {
+    const val LANG_RU = "ru"
+    const val LANG_EN = "en"
+
+    const val AUDIO_SOURCE_MODE_VOICE_RECOGNITION = 0
+    const val AUDIO_SOURCE_MODE_VOICE_COMMUNICATION = 1
+
     private const val PREFS_NAME = "voice_helper_prefs"
     private const val KEY_REQUIRE_TRIGGER_WORD = "require_trigger_word"
     private const val KEY_MIC_RANGE_LEVEL = "mic_range_level"
     private const val KEY_NOISE_SUPPRESSION_ENABLED = "noise_suppression_enabled"
+    private const val KEY_DPDFNET_ENABLED = "dpdfnet_enabled"
     private const val KEY_AUDIO_SOURCE_MODE = "audio_source_mode"
     private const val KEY_MIN_PARTIAL_LENGTH = "min_partial_length"
-    
-    /**
-     * Получить SharedPreferences
-     */
+    private const val KEY_LANGUAGE = "asr_language"
+    private const val KEY_PIPELINE_GENERATION = "pipeline_generation"
+
     private fun getPrefs(context: Context): SharedPreferences {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
-    
-    /**
-     * Проверить, требуется ли триггерное слово
-     */
+
     fun isTriggerWordRequired(context: Context): Boolean {
-        return getPrefs(context).getBoolean(KEY_REQUIRE_TRIGGER_WORD, true) // По умолчанию требуется
-    }
-    
-    /**
-     * Установить, требуется ли триггерное слово
-     */
-    fun setTriggerWordRequired(context: Context, required: Boolean) {
-        getPrefs(context).edit().putBoolean(KEY_REQUIRE_TRIGGER_WORD, required).apply()
+        return getPrefs(context).getBoolean(KEY_REQUIRE_TRIGGER_WORD, true)
     }
 
-    /**
-     * Уровень \"дальности\" микрофона (0–10), по умолчанию 5
-     */
+    fun setTriggerWordRequired(context: Context, required: Boolean) {
+        getPrefs(context).edit().putBoolean(KEY_REQUIRE_TRIGGER_WORD, required).apply()
+        bumpPipelineGeneration(context)
+    }
+
     fun getMicRangeLevel(context: Context): Int {
         return getPrefs(context).getInt(KEY_MIC_RANGE_LEVEL, 5).coerceIn(0, 10)
     }
@@ -46,11 +41,9 @@ object VoiceSettings {
         getPrefs(context).edit()
             .putInt(KEY_MIC_RANGE_LEVEL, level.coerceIn(0, 10))
             .apply()
+        bumpPipelineGeneration(context)
     }
 
-    /**
-     * Включено ли шумоподавление (NS/AEC/AGC), по умолчанию true
-     */
     fun isNoiseSuppressionEnabled(context: Context): Boolean {
         return getPrefs(context).getBoolean(KEY_NOISE_SUPPRESSION_ENABLED, true)
     }
@@ -59,41 +52,62 @@ object VoiceSettings {
         getPrefs(context).edit()
             .putBoolean(KEY_NOISE_SUPPRESSION_ENABLED, enabled)
             .apply()
+        bumpPipelineGeneration(context)
     }
 
-    /**
-     * Режим источника аудио:
-     * 0 — VOICE_RECOGNITION, 1 — VOICE_COMMUNICATION
-     */
+    fun isDpdfNetEnabled(context: Context): Boolean {
+        return getPrefs(context).getBoolean(KEY_DPDFNET_ENABLED, true)
+    }
+
+    fun setDpdfNetEnabled(context: Context, enabled: Boolean) {
+        getPrefs(context).edit()
+            .putBoolean(KEY_DPDFNET_ENABLED, enabled)
+            .apply()
+        bumpPipelineGeneration(context)
+    }
+
     fun getAudioSourceMode(context: Context): Int {
-        return getPrefs(context).getInt(KEY_AUDIO_SOURCE_MODE, VoskRecognizer.AUDIO_SOURCE_MODE_VOICE_RECOGNITION)
+        return getPrefs(context).getInt(KEY_AUDIO_SOURCE_MODE, AUDIO_SOURCE_MODE_VOICE_RECOGNITION)
     }
 
     fun setAudioSourceMode(context: Context, mode: Int) {
         val safeMode = when (mode) {
-            VoskRecognizer.AUDIO_SOURCE_MODE_VOICE_COMMUNICATION ->
-                VoskRecognizer.AUDIO_SOURCE_MODE_VOICE_COMMUNICATION
-            else ->
-                VoskRecognizer.AUDIO_SOURCE_MODE_VOICE_RECOGNITION
+            AUDIO_SOURCE_MODE_VOICE_COMMUNICATION -> AUDIO_SOURCE_MODE_VOICE_COMMUNICATION
+            else -> AUDIO_SOURCE_MODE_VOICE_RECOGNITION
         }
         getPrefs(context).edit()
             .putInt(KEY_AUDIO_SOURCE_MODE, safeMode)
             .apply()
+        bumpPipelineGeneration(context)
     }
 
-    /**
-     * Минимальная длина partial-результата (1–6), по умолчанию 3
-     */
     fun getMinPartialLength(context: Context): Int {
-        val value = getPrefs(context).getInt(KEY_MIN_PARTIAL_LENGTH, 3)
-        return value.coerceIn(1, 6)
+        return getPrefs(context).getInt(KEY_MIN_PARTIAL_LENGTH, 3).coerceIn(1, 6)
     }
 
     fun setMinPartialLength(context: Context, length: Int) {
-        val safe = length.coerceIn(1, 6)
         getPrefs(context).edit()
-            .putInt(KEY_MIN_PARTIAL_LENGTH, safe)
+            .putInt(KEY_MIN_PARTIAL_LENGTH, length.coerceIn(1, 6))
             .apply()
     }
-}
 
+    fun getLanguage(context: Context): String? {
+        val value = getPrefs(context).getString(KEY_LANGUAGE, null) ?: return null
+        return if (value == LANG_EN) LANG_EN else if (value == LANG_RU) LANG_RU else null
+    }
+
+    fun setLanguage(context: Context, language: String) {
+        val safe = if (language == LANG_EN) LANG_EN else LANG_RU
+        getPrefs(context).edit().putString(KEY_LANGUAGE, safe).apply()
+        bumpPipelineGeneration(context)
+    }
+
+    fun pipelineGeneration(context: Context): Int {
+        return getPrefs(context).getInt(KEY_PIPELINE_GENERATION, 0)
+    }
+
+    private fun bumpPipelineGeneration(context: Context) {
+        val prefs = getPrefs(context)
+        prefs.edit().putInt(KEY_PIPELINE_GENERATION, prefs.getInt(KEY_PIPELINE_GENERATION, 0) + 1).apply()
+    }
+}

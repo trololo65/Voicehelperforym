@@ -55,7 +55,8 @@ lint-results*.xml
 Thumbs.db
 *~
 
-# Опционально: не коммитить крупные бинарники модели Vosk (раскомментируйте при хранении модели вне репозитория)
-# app/src/main/assets/model/am/
-# app/src/main/assets/model/graph/*.fst
-# app/src/main/assets/model/ivector/final.*
+# Native tinyasr build outputs
+third_party/tinyasr/target/
+app/src/main/cpp/prebuilt/
+app/.cxx/
+

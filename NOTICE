@@ -1,0 +1,43 @@
+Voice helper for YM
+Copyright (C) the authors of this application.
+
+This application embeds tinyasr and is distributed under the GNU General
+Public License, version 3 or (at your option) any later version.
+
+------------------------------------------------------------
+tinyasr
+https://github.com/dkaraush/tinyasr
+Vendored commit: 39021c5372df3d311c9968583c60331e03ab097b
+License: GPL-3.0-or-later
+See third_party/tinyasr/LICENSE
+
+Models (downloaded at runtime, not shipped in the APK):
+- https://github.com/dkaraush/tinyasr/tree/main/models
+- https://huggingface.co/TelegramMessenger/TinyASR
+
+------------------------------------------------------------
+DPDFNet
+https://github.com/ceva-ip/DPDFNet
+https://huggingface.co/Ceva-IP/DPDFNet
+License: Apache-2.0
+
+Streaming runtime in this app follows the official DPDFNet ONNX interface
+(spec + recurrent state, 16 kHz, 20 ms window, 10 ms hop).
+
+fast-dpdfnet (reference implementation / INT8 export flow):
+https://github.com/suyash-singh101/fast-dpdfnet
+License: Apache-2.0
+
+The published Fast-DPDFNet INT8 drop-in is produced locally by that project
+and is not hosted as a standalone public file. This app downloads the official
+Apache-2.0 baseline ONNX (~8.4 MiB) from Hugging Face / sherpa-onnx.
+
+------------------------------------------------------------
+ONNX Runtime
+https://github.com/microsoft/onnxruntime
+License: MIT
+
+------------------------------------------------------------
+Silero VAD
+Bundled with the tinyasr model pack (silero_vad.onnx).
+See upstream Silero VAD license.

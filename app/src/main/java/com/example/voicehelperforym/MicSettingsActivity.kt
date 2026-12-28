@@ -6,16 +6,18 @@ import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.example.offlinespeech.ModelStore
+import com.example.offlinespeech.VoiceService
+import com.example.offlinespeech.VoiceSettings
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.materialswitch.MaterialSwitch
-import com.example.offlinespeech.VoiceSettings
-import com.example.offlinespeech.VoskRecognizer
 
 class MicSettingsActivity : AppCompatActivity() {
 
     private lateinit var tvMicRangeValue: TextView
     private lateinit var seekMicRange: SeekBar
     private lateinit var switchNoiseSuppression: MaterialSwitch
+    private lateinit var switchDpdfNet: MaterialSwitch
     private lateinit var radioGroupAudioSource: RadioGroup
     private lateinit var radioVoiceRecognition: RadioButton
     private lateinit var radioVoiceCommunication: RadioButton
@@ -34,6 +36,7 @@ class MicSettingsActivity : AppCompatActivity() {
         tvMicRangeValue = findViewById(R.id.tvMicRangeValue)
         seekMicRange = findViewById(R.id.seekMicRange)
         switchNoiseSuppression = findViewById(R.id.switchNoiseSuppression)
+        switchDpdfNet = findViewById(R.id.switchDpdfNet)
         radioGroupAudioSource = findViewById(R.id.radioGroupAudioSource)
         radioVoiceRecognition = findViewById(R.id.radioVoiceRecognition)
         radioVoiceCommunication = findViewById(R.id.radioVoiceCommunication)
@@ -42,8 +45,14 @@ class MicSettingsActivity : AppCompatActivity() {
 
         initMicRange()
         initNoiseSuppression()
+        initDpdfNet()
         initAudioSourceMode()
         initMinPartialLength()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        VoiceService.reloadIfRunning(this)
     }
 
     private fun initMicRange() {
@@ -65,37 +74,43 @@ class MicSettingsActivity : AppCompatActivity() {
 
     private fun updateMicRangeText(level: Int) {
         val description = when {
-            level <= 3 -> "близко"
-            level <= 7 -> "средне"
-            else -> "далеко"
+            level <= 3 -> getString(R.string.mic_range_near)
+            level <= 7 -> getString(R.string.mic_range_mid)
+            else -> getString(R.string.mic_range_far)
         }
-        tvMicRangeValue.text = "Дальность: $level/10 ($description)"
+        tvMicRangeValue.text = getString(R.string.mic_range_value, level, description)
     }
 
     private fun initNoiseSuppression() {
-        val enabled = VoiceSettings.isNoiseSuppressionEnabled(this)
-        switchNoiseSuppression.isChecked = enabled
-
+        switchNoiseSuppression.isChecked = VoiceSettings.isNoiseSuppressionEnabled(this)
         switchNoiseSuppression.setOnCheckedChangeListener { _, isChecked ->
             VoiceSettings.setNoiseSuppressionEnabled(this, isChecked)
         }
     }
 
+    private fun initDpdfNet() {
+        switchDpdfNet.isChecked = VoiceSettings.isDpdfNetEnabled(this)
+        switchDpdfNet.setOnCheckedChangeListener { _, isChecked ->
+            VoiceSettings.setDpdfNetEnabled(this, isChecked)
+            if (isChecked && !ModelStore.dpdfNetReady(this)) {
+                startActivity(
+                    android.content.Intent(this, LanguageSetupActivity::class.java)
+                        .putExtra(LanguageSetupActivity.EXTRA_ALLOW_BACK, true),
+                )
+            }
+        }
+    }
+
     private fun initAudioSourceMode() {
-        val mode = VoiceSettings.getAudioSourceMode(this)
-        when (mode) {
-            VoskRecognizer.AUDIO_SOURCE_MODE_VOICE_COMMUNICATION -> {
-                radioVoiceCommunication.isChecked = true
-            }
-            else -> {
-                radioVoiceRecognition.isChecked = true
-            }
+        when (VoiceSettings.getAudioSourceMode(this)) {
+            VoiceSettings.AUDIO_SOURCE_MODE_VOICE_COMMUNICATION -> radioVoiceCommunication.isChecked = true
+            else -> radioVoiceRecognition.isChecked = true
         }
 
         radioGroupAudioSource.setOnCheckedChangeListener { _, checkedId ->
             val newMode = when (checkedId) {
-                R.id.radioVoiceCommunication -> VoskRecognizer.AUDIO_SOURCE_MODE_VOICE_COMMUNICATION
-                else -> VoskRecognizer.AUDIO_SOURCE_MODE_VOICE_RECOGNITION
+                R.id.radioVoiceCommunication -> VoiceSettings.AUDIO_SOURCE_MODE_VOICE_COMMUNICATION
+                else -> VoiceSettings.AUDIO_SOURCE_MODE_VOICE_RECOGNITION
             }
             VoiceSettings.setAudioSourceMode(this, newMode)
         }
@@ -103,7 +118,6 @@ class MicSettingsActivity : AppCompatActivity() {
 
     private fun initMinPartialLength() {
         val current = VoiceSettings.getMinPartialLength(this)
-        // Диапазон 1–6, SeekBar работает от 0, так что progress = value-1
         seekMinPartial.max = 5
         seekMinPartial.progress = current - 1
         updateMinPartialText(current)
@@ -121,8 +135,6 @@ class MicSettingsActivity : AppCompatActivity() {
     }
 
     private fun updateMinPartialText(length: Int) {
-        tvMinPartialValue.text = "Минимальная длина partial: $length символов"
+        tvMinPartialValue.text = getString(R.string.mic_partial_value, length)
     }
 }
-
-

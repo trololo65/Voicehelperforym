@@ -16,6 +16,7 @@ android {
     compileSdk {
         version = release(36)
     }
+    ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "com.example.voicehelperforym"
@@ -27,6 +28,15 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         manifestPlaceholders["admobAppId"] = "ca-app-pub-1910502628121543~6806100005"
+
+        ndk {
+            abiFilters += listOf("arm64-v8a", "x86_64")
+        }
+        externalNativeBuild {
+            cmake {
+                cppFlags += "-std=c++17"
+            }
+        }
     }
 
     signingConfigs {
@@ -50,7 +60,8 @@ android {
             )
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -80,6 +91,28 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+}
+
+val buildTinyAsrNative = tasks.register<Exec>("buildTinyAsrNative") {
+    workingDir = rootProject.projectDir
+    environment("PATH", "${System.getProperty("user.home")}/.cargo/bin:${System.getenv("PATH")}")
+    environment("CARGO_TARGET_DIR", rootProject.file("third_party/tinyasr/target").absolutePath)
+    commandLine("bash", rootProject.file("scripts/build-tinyasr.sh").absolutePath)
+    inputs.dir(rootProject.file("third_party/tinyasr/src"))
+    inputs.file(rootProject.file("third_party/tinyasr/Cargo.toml"))
+    inputs.file(rootProject.file("scripts/build-tinyasr.sh"))
+    outputs.dir(file("src/main/cpp/prebuilt"))
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(buildTinyAsrNative)
 }
 
 dependencies {
@@ -89,10 +122,7 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.coordinatorlayout)
-    implementation("androidx.localbroadcastmanager:localbroadcastmanager:1.1.0")
-    implementation("net.java.dev.jna:jna:5.13.0@aar")
-    implementation("com.alphacephei:vosk-android:0.3.47")
-    implementation(libs.androidx.room.external.antlr)
+    implementation(libs.onnxruntime.android)
     implementation(libs.play.services.ads)
     implementation(libs.user.messaging.platform)
     testImplementation(libs.junit)

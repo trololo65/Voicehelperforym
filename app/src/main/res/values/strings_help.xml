@@ -1,23 +1,18 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="help_title">Справка</string>
-    <string name="help_intro">Голосовой помощник работает на телефоне без отправки речи в интернет. Запустите сервис на главном экране — после этого можно говорить команды в фоне. В шторке уведомлений видно, что помощник активен.</string>
-
-    <string name="help_section_triggers">Слово-пароль в фоне</string>
-    <string name="help_body_triggers">Если в настройках включено «Требовать триггер в фоновом режиме», сначала скажите одно из слов: помощник, ассистент, ассист, хелпер, вокс, бокс, help или алиса. Затем в той же фразе или сразу после скажите команду. Повторять пароль каждый раз не обязательно, пока помощник обрабатывает одну фразу.\n\nЕсли триггер выключен, можно сразу говорить команду.</string>
-
-    <string name="help_section_stop">Как выключить</string>
-    <string name="help_body_stop">Скажите: останови, выключи, стоп или заверши работу — сервис остановится. Или откройте приложение и нажмите «Остановить сервис».</string>
-
-    <string name="help_section_volume">Громкость</string>
-    <string name="help_body_volume">Например: погромче, прибавь громкость, потише, убавь громкость, максимальная или минимальная громкость. Допустимы похожие фразы и варианты по-английски.</string>
-
-    <string name="help_section_music">Музыка</string>
-    <string name="help_body_music">Например: включи музыку, плей, пауза, стоп, следующий, дальше, предыдущий, назад. Главное — сказать смысл, как в этих примерах.</string>
-
-    <string name="help_section_mic">Настройки микрофона</string>
-    <string name="help_body_mic">В «Настройки микрофона» можно подстроить чувствительность и шум:\n\n• Дальность — для тихого или далёкого голоса увеличьте, при лишнем шуме уменьшите.\n• Шумоподавление — может помочь на части устройств.\n• Режим микрофона — два варианта; если плохо слышит, попробуйте второй.\n• Чувствительность коротких слов — как быстро реагирует на обрывки фраз.\n\nЭти параметры влияют на фоновое распознавание.</string>
-
-    <string name="help_section_privacy">Конфиденциальность</string>
-    <string name="help_body_privacy">Распознавание выполняется на устройстве. Нужны доступ к микрофону и уведомление для стабильной работы сервиса. Реклама внизу экрана может использовать интернет по правилам рекламной сети.</string>
+    <string name="help_title">Help</string>
+    <string name="help_intro">Speech recognition runs on the phone. After you choose a language, the app downloads tinyasr and optional DPDFNet models. Start the service on the main screen, then speak commands in the background. The notification shows that the helper is active.</string>
+    <string name="help_section_triggers">Wake word</string>
+    <string name="help_body_triggers">If “Require trigger” is on, first say assistant, helper, voice, computer or help, then the command in the same phrase. If the trigger is off, speak the command directly.</string>
+    <string name="help_section_stop">How to stop</string>
+    <string name="help_body_stop">To stop the service say “stop service”, “stop assistant”, or “shut down”. A plain “stop” or “pause” pauses music. You can also tap Stop in the notification or Stop service in the app.</string>
+    <string name="help_section_volume">Volume</string>
+    <string name="help_body_volume">Examples: louder, volume up, quieter, volume down, maximum volume, minimum volume.</string>
+    <string name="help_section_music">Music</string>
+    <string name="help_body_music">Examples: play, resume, pause, next, previous. Play and pause use separate media keys.</string>
+    <string name="help_section_mic">Microphone settings</string>
+    <string name="help_body_mic">Microphone settings adjust range, DPDFNet neural suppression, system effects, source mode and partial length. Changing them restarts recognition if the service is running.</string>
+    <string name="help_section_privacy">Privacy</string>
+    <string name="help_body_privacy">Recognition stays on the device. Models are downloaded once after language selection. The banner ad may use the network according to the ad SDK rules.</string>
+    <string name="help_section_licenses">Licenses</string>
+    <string name="help_body_licenses">tinyasr is GPL-3.0-or-later. DPDFNet and fast-dpdfnet are Apache-2.0. ONNX Runtime is MIT. See NOTICE in the project sources.</string>
 </resources>
